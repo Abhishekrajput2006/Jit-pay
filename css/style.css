@@ -33,8 +33,8 @@ section{padding:72px 0;position:relative}
 .btn-gold:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 14px 34px rgba(247,181,0,.5)}
 .btn-line{color:var(--gold-l);background:rgba(255,255,255,.04);border:1.5px solid var(--gold)}
 .btn-line:hover{background:var(--gold);color:#2b1a00;transform:translateY(-3px)}
-.btn-wa{background:#25D366;color:#fff;box-shadow:0 8px 24px rgba(37,211,102,.35)}
-.btn-wa:hover{transform:translateY(-3px) scale(1.03)}
+.btn-tg{background:#229ED9;color:#fff;box-shadow:0 8px 24px rgba(34,158,217,.28)}
+.btn-tg:hover{transform:translateY(-3px) scale(1.03)}
 .btn:active{transform:scale(.96)}
 @keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 
@@ -725,3 +725,19 @@ main > section.premium-blue .btn,
 .app-page .hidden{display:none!important}
 @media(max-width:900px){.app-page{padding-bottom:var(--bar-h)}.app-page .app-help{bottom:112px}}
 @media(max-width:480px){.app-page .app-card{padding:18px}.app-page .selected-rate{margin-inline:-18px;padding-inline:18px}.app-page .wallet-card{min-height:235px}.app-page .quick-amounts{gap:7px}.app-page .tier{padding:13px}}
+
+/* Network-specific USDT deposit details */
+.deposit-wallet{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035);text-align:center}
+.deposit-wallet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:var(--gold-l)}
+.deposit-wallet-head span{font-size:.68rem;letter-spacing:.12em;color:var(--silver)}
+.deposit-wallet img{display:block;width:min(100%,310px);aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;padding:8px;margin:0 auto 16px}
+.deposit-address-label{text-align:left;font-size:.82rem;color:var(--silver);margin-bottom:7px}
+.deposit-address-row{display:flex;gap:8px;align-items:stretch}
+.deposit-address-row code{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;padding:12px;border-radius:10px;background:rgba(0,0,0,.22);color:var(--gold-l);font-size:.78rem;line-height:1.5}
+.deposit-address-row button{flex:0 0 auto;padding:10px 14px}
+.deposit-warning{text-align:left;font-size:.82rem!important}
+@media(max-width:480px){.deposit-wallet{padding:13px}.deposit-address-row{flex-direction:column}.deposit-address-row button{width:100%}}
+
+/* Admin Login button in header */
+.admin-login-btn{white-space:nowrap}
+@media(max-width:480px){.hdr-cta{gap:6px}.admin-login-btn{padding:6px 10px!important;font-size:.74rem!important}.admin-login-btn .ic{display:none}.dl-mini{padding:6px 10px!important;font-size:.74rem!important}}

@@ -2,7 +2,7 @@
 const J=window.JIT,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const fmt=n=>Number(n).toLocaleString('en-IN');
 function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3200)}
-const wa=t=>`https://wa.me/${J.whatsapp}?text=${encodeURIComponent(t)}`;
+const wa=t=>`https://t.me/share/url?url=${encodeURIComponent(J.telegram)}&text=${encodeURIComponent(t)}`;
 $$('[data-wa]').forEach(a=>a.href=wa(a.dataset.wa));
 
 /* reveal */
@@ -36,7 +36,7 @@ if(cu){const out=$('#c-inr'),upd=()=>{out.textContent='₹'+fmt(Math.floor((pars
 $$('[data-phone]').forEach(a=>{a.href='tel:'+J.phone.replace(/\s/g,'');});
 
 /* download */
-$$('[data-apk]').forEach(a=>a.addEventListener('click',e=>{if(J.apkUrl==='#'){e.preventDefault();toast('App link jald aa raha hai — abhi WhatsApp pe maangein');}else{a.href=J.apkUrl}}));
+$$('[data-apk]').forEach(a=>a.addEventListener('click',e=>{if(J.apkUrl==='#'){e.preventDefault();toast('App link jald aa raha hai — abhi Telegram par maangein');}else{a.href=J.apkUrl}}));
 
 /* Help Center: Contact / Raise Ticket tabs */
 const helpTabs=$$('[data-help-tab]'),helpPanels=$$('[data-help-panel]');
@@ -74,10 +74,11 @@ $$('form[data-form]').forEach(f=>f.addEventListener('submit',async e=>{e.prevent
   else msg=`Hi Jit Pay, I need support.\nName: ${d.name}\nMobile: ${d.phone}\nTopic: ${d.topic||'General'}\nMessage: ${d.msg}`;
   if(J.registerEndpoint){try{await fetch(J.registerEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,...d})})}catch(_){}}
   try{localStorage.setItem('jit_last_'+kind,JSON.stringify({name:d.name,t:Date.now()}))}catch(_){}
-  const card=f.closest('.formcard'),success=card&&$('.success',card),link=success&&$('.btn-wa',success);
+  const card=f.closest('.formcard'),success=card&&$('.success',card),link=success&&$('.btn-tg',success);
   if(link)link.href=wa(msg);
   f.style.display='none';
   if(success)success.classList.add('show');
   if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
 }));
 })();
+
