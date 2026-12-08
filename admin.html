@@ -132,6 +132,7 @@ tbody tr:hover{background:rgba(77,155,255,.07)}
   <div class="nav-label">Records</div>
   <button data-go="transactions"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg><span>Transaction History</span></button>
   <button data-go="users"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>User Account Search</span></button>
+  <button data-go="referrals"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3.2-.4 6 1.8 6 5"/></svg><span>Referral Tracking</span></button>
  </nav>
  <div class="foot"><button class="logout" id="logout"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Logout</button></div>
 </aside>
@@ -197,8 +198,24 @@ tbody tr:hover{background:rgba(77,155,255,.07)}
   </details>
  </div>
 </section>
+
+<section id="v-referrals" class="hidden">
+ <div class="panel">
+  <h2 style="margin-top:0">Referral Tracking</h2>
+  <p class="small">Registration/referral records saved in this browser. GitHub Pages frontend demo only.</p>
+  <div class="stats" style="margin:16px 0">
+   <div class="stat"><div class="stat-label">Registered Accounts</div><div class="stat-value" id="refTotalUsers">0</div></div>
+   <div class="stat"><div class="stat-label">Successful Referrals</div><div class="stat-value" id="refTotalCount">0</div></div>
+   <div class="stat"><div class="stat-label">Active Referrers</div><div class="stat-value" id="refActiveCount">0</div></div>
+  </div>
+  <div class="row"><input id="refSearch" placeholder="Search name, mobile, user ID or referral code"><button class="btn primary" id="refExport" type="button">Export CSV</button><button class="btn" id="refRefresh" type="button">Refresh</button></div>
+  <div class="scroll"><table><thead><tr><th>Referred user</th><th>User ID</th><th>Mobile</th><th>Email</th><th>User referral code</th><th>Referred by</th><th>Inviter ID</th><th>Inviter code</th><th>Registration date</th><th>Total invites</th></tr></thead><tbody id="refRows"></tbody></table></div>
+  <p class="small" id="refEmpty"></p>
+ </div>
+</section>
 </main>
 
+<script src="js/static-auth.js"></script>
 <script>
 /* ---------- Login config ---------- */
 const ADMIN_USER='jitadmin';
@@ -244,7 +261,7 @@ function findU(q){q=q.toLowerCase();return load().users.filter(u=>[u.code,u.name
 function addTx(u,type,amount,reason,wid){load().tx.unshift({id:load().seq++,uid:u.id,wid:wid||null,type,amount,after:u.balance,reason,admin:ADMIN_USER,at:now()})}
 
 /* ---------- Navigation ---------- */
-const views=['home','withdrawals','funds','transactions','users'];
+const views=['home','withdrawals','funds','transactions','users','referrals'];
 let mode='withdrawals',fdir='credit',picked=null;
 function show(v){views.forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));$('#msg').classList.add('hidden');window.scrollTo(0,0)}
 function stats(){const d=load();$('#pendingCount').textContent=d.wd.filter(w=>w.status==='Processing').length.toLocaleString('en-IN');$('#userCount').textContent=d.users.length.toLocaleString('en-IN')}
@@ -261,7 +278,8 @@ function go(name){
   $('#ftitle').textContent=name==='add'?'Add Funds':'Deduct Funds';$('#fsubmit').textContent=name==='add'?'Add funds':'Deduct funds';
   $('#fsubmit').className='btn '+(name==='add'?'primary':'danger');$('#fusers').innerHTML='';$('#fq').value='';$('#famount').value='';$('#freason').value='';return}
  if(name==='transactions'){show('transactions');return loadT()}
- if(name==='users'){show('users');findUsers()}
+ if(name==='users'){show('users');findUsers();return}
+ if(name==='referrals'){show('referrals');return renderReferrals()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
@@ -311,6 +329,19 @@ function quick(kind,code){go(kind);$('#fq').value=code;$('#fsearch').click()}
 $('#nub').onclick=()=>{const d=load(),n=$('#nun').value.trim(),m=$('#num').value.trim();
  if(n.length<2||m.length<8)return msg('Naam aur sahi mobile number daalein.',true);if(d.users.some(u=>u.mobile===m))return msg('Ye mobile pehle se hai.',true);
  d.users.unshift({id:d.seq++,code:'JP'+rnd(8),name:n,mobile:m,balance:0,at:now()});save();$('#nun').value='';$('#num').value='';msg('User ban gaya.');stats();findUsers()};
+
+function renderReferrals(){
+ const users=(window.JitPayAuth&&JitPayAuth.read)?JitPayAuth.read():[];
+ const q=($('#refSearch').value||'').trim().toLowerCase();
+ const referred=users.filter(u=>u.referredBy);
+ const active=users.filter(u=>users.some(v=>v.referredBy===u.id)).length;
+ $('#refTotalUsers').textContent=users.length;$('#refTotalCount').textContent=referred.length;$('#refActiveCount').textContent=active;
+ const shown=users.filter(u=>[u.name,u.id,u.mobile,u.email,u.referralCode,u.referredByCode].join(' ').toLowerCase().includes(q));
+ $('#refRows').innerHTML=shown.map(u=>{const inviter=users.find(x=>x.id===u.referredBy);const count=users.filter(x=>x.referredBy===u.id).length;return `<tr><td>${JitPayAuth.esc(u.name)}</td><td>${JitPayAuth.esc(u.id)}</td><td>${JitPayAuth.esc(u.mobile)}</td><td>${JitPayAuth.esc(u.email||'—')}</td><td>${JitPayAuth.esc(u.referralCode)}</td><td>${inviter?JitPayAuth.esc(inviter.name):'Direct / none'}</td><td>${inviter?JitPayAuth.esc(inviter.id):'—'}</td><td>${inviter?JitPayAuth.esc(inviter.referralCode):JitPayAuth.esc(u.referredByCode||'—')}</td><td>${new Date(u.createdAt).toLocaleString('en-IN')}</td><td>${count}</td></tr>`}).join('')||'<tr><td colspan="10">No registrations found in this browser.</td></tr>';
+ $('#refEmpty').textContent=users.length?'':'No local registrations yet. Register a test account first.';
+}
+$('#refSearch').oninput=renderReferrals;$('#refRefresh').onclick=renderReferrals;
+$('#refExport').onclick=()=>{const users=JitPayAuth.read(),cols=['name','id','mobile','email','referralCode','referredBy','referredByCode','createdAt'];const rows=[['Name','User ID','Mobile','Email','Referral code','Inviter ID','Inviter code','Registered at'].join(','),...users.map(u=>cols.map(k=>'"'+String(u[k]??'').replace(/"/g,'""')+'"').join(','))];const blob=new Blob([rows.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jitpay-referral-records.csv';a.click();URL.revokeObjectURL(a.href)};
 
 gate();
 document.getElementById('burger').onclick=()=>document.body.classList.toggle('navopen');document.getElementById('overlay').onclick=()=>document.body.classList.remove('navopen');

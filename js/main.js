@@ -33,7 +33,7 @@ const cu=$('#c-usdt');
 if(cu){const out=$('#c-inr'),upd=()=>{out.textContent='₹'+fmt(Math.floor((parseFloat(cu.value)||0)*J.rate))};cu.addEventListener('input',upd);upd();$$('.rate').forEach(e=>e.textContent=J.rate)}
 
 /* contact links */
-$$('[data-phone]').forEach(a=>{a.href='tel:'+J.phone.replace(/\s/g,'');});
+
 
 /* download */
 $$('[data-apk]').forEach(a=>a.addEventListener('click',e=>{if(J.apkUrl==='#'){e.preventDefault();toast('App link jald aa raha hai — abhi Telegram par maangein');}else{a.href=J.apkUrl}}));

@@ -1,4 +1,0 @@
-Options -Indexes
-<FilesMatch "^(config\.php|config\.example\.php|bootstrap\.php|schema\.sql|create_admin\.php|README-SETUP\.txt)$">
-  Require all denied
-</FilesMatch>

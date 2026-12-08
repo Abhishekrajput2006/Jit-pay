@@ -1,7 +1,6 @@
 /* ===== JIT PAY — EDIT THIS FILE ===== */
 window.JIT = {
   name: "Jit Pay",
-  phone: "+91 80992 40413",
   email: "crovellapvtlmt@gmail.com",
   telegram: "https://t.me/+7p9t-6fi8Cs0NTRl",
   rate: 107,                 // INR per 1 USDT (calculator estimate). Apna current rate yaha daalo.

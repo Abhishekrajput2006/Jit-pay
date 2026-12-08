@@ -1,10 +1,13 @@
 (()=>{
-const API='backend/api/user.php', $=s=>document.querySelector(s);let csrf='';
-async function get(action){const r=await fetch(API+'?action='+action,{credentials:'same-origin'});const j=await r.json();if(!r.ok)throw Error(j.error||'Could not load account');csrf=j.csrf||csrf;return j}
-async function post(action,data={}){const r=await fetch(API+'?action='+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');csrf=j.csrf||csrf;return j}
-const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-function message(t){$('#wallet-message').textContent=t}
-async function refresh(){const j=await get('wallet');$('#wallet-auth').hidden=true;$('#wallet-panel').hidden=false;$('#withdraw-history').hidden=false;$('#wallet-balance').textContent=fmt(j.user.balance);$('#wallet-user').textContent=j.user.full_name;$('#wallet-code').textContent=j.user.user_code;const h=await get('withdrawals');$('#withdraw-rows').innerHTML=h.withdrawals.length?h.withdrawals.map(w=>`<div style="padding:12px 0;border-bottom:1px solid #52649a"><b>${w.request_code}</b> · ${fmt(w.amount)}<br><b>${w.status}</b> · ${w.created_at}<br><small>${w.admin_note||''}</small></div>`).join(''):'<p>No withdrawal requests yet.</p>'}
-async function start(){try{const c=await fetch(API+'?action=csrf');csrf=(await c.json()).csrf;await refresh()}catch(e){$('#wallet-auth').hidden=false;$('#wallet-panel').hidden=true;$('#withdraw-history').hidden=true}}
-$('#withdraw-submit').addEventListener('click',async()=>{const amount=Number($('#withdraw-amount').value),payout_name=$('#account-holder').value.trim(),payout_details=$('#account-upi').value.trim();if(!amount||!payout_name||!payout_details){message('Please enter amount and payout details.');return}try{const j=await post('withdraw',{amount,payout_name,payout_details});message(j.message+' Request: '+j.request_code);$('#withdraw-amount').value='';await refresh()}catch(e){message(e.message)}});start();
+ const $=s=>document.querySelector(s),fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const u=window.JitPayAuth?.current();
+ if(!u){$('#wallet-auth').hidden=false;$('#wallet-panel').hidden=true;$('#withdraw-history').hidden=true;$('#my-referrals').hidden=true;return;}
+ $('#wallet-auth').hidden=true;$('#wallet-panel').hidden=false;$('#withdraw-history').hidden=true;$('#my-referrals').hidden=false;
+ $('#wallet-balance').textContent=fmt(0);$('#wallet-user').textContent=u.name;$('#wallet-code').textContent=u.id;
+ const link=JitPayAuth.linkFor(u);$('#my-ref-code').textContent=u.referralCode;$('#my-ref-link').value=link;
+ const invited=JitPayAuth.read().filter(x=>x.referredBy===u.id);$('#my-ref-list').innerHTML=invited.length?invited.map(x=>`<div style="padding:10px 0;border-bottom:1px solid #52649a"><b>${JitPayAuth.esc(x.name)}</b> · ${JitPayAuth.esc(x.id)}<br><small>Joined: ${new Date(x.createdAt).toLocaleString()}</small></div>`).join(''):'<p>No referrals yet. Share your link to invite friends.</p>';
+ $('#copy-ref-link').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#ref-copy-message').textContent='Referral link copied!'}catch(_){$('#my-ref-link').select();$('#ref-copy-message').textContent='Select and copy your link.'}};
+ $('#share-ref-link').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Join Jit Pay',text:'Register using my referral link',url:link});else{await navigator.clipboard.writeText(link);$('#ref-copy-message').textContent='Referral link copied!'}}catch(e){if(e.name!=='AbortError')$('#ref-copy-message').textContent='Please copy the referral link.'}};
+ const msg=$('#wallet-message');if(msg)msg.textContent='Frontend demo: wallet balance and withdrawals require a secure backend.';
+ const btn=$('#withdraw-submit');if(btn)btn.onclick=()=>{if(msg)msg.textContent='Withdrawals are disabled in this frontend-only version.'};
 })();
